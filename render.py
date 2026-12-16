@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent
 VERSIONS = {
     'matching': 'v1.2.0', 'subset': 'v1.2.0', 'diagonal': 'v1.5.0',
     'preview': 'v1.6.0', 'masks': 'v1.7.0', 'sparse': 'v1.8.0',
-    'hitting': 'v1.9.0',
+    'hitting': 'v1.9.0', 'negative': 'v1.10.0',
 }
 URL = 'https://github.com/yangjuns/lean-complexity-notes/blob/v1.2.0'
 STYLE = r"""
@@ -45,8 +45,10 @@ def render(folder):
         # Keep the short inequalities and the two-row construction paragraphs intact.
         body = ('#show math.equation.where(block: false): it => box(it)\n'
                 '#show par: it => block(breakable: false, it)\n' + body)
-    if folder.name in ("preview", "hitting"):
+    if folder.name in ("preview", "hitting", "negative"):
         body = body.replace(" sect ", " ∩ ")
+    if folder.name == 'negative':
+        body = body.replace("== 3. Counting conflicts", "#pagebreak()\n== 3. Counting conflicts")
     if folder.name == 'subset':
         body = body.replace("#strong[Proof.] Before", "#pagebreak()\n#strong[Proof.] Before")
     source = STYLE.replace("v1.2.0", version) + f'#set document(title: "{title}")\n' + body

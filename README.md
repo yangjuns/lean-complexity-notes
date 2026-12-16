@@ -1,9 +1,10 @@
 # 本所成果 · Discrete mathematics and Boolean complexity in Lean
 
-本所公开的 11 篇研究短文和 1 篇预印本收录在这里。预读论文的推广附在同一条目中。点击题目阅读英文正文，或按篇查看 Lean 证明和核验说明。
+本所公开的 12 篇研究短文和 1 篇预印本收录在这里。预读论文的推广附在同一条目中。点击题目阅读英文正文，或按篇查看 Lean 证明和核验说明。
 
 | 研究题目 · Paper | Lean 4.19.0 | 核验说明 · Audit |
 | --- | --- | --- |
+| [无相邻选点的负证书下界](negative/paper.md) · Negative certificates for separated selection · [PDF](negative/paper.pdf) | [NegativeCells](negative/Main.lean) | [假格证书与相邻列下界](negative/AUDIT.md) |
 | [可数反复命中族的统一间距判据](hitting/paper.md) · Uniform spacing for countably tall families · [PDF](hitting/paper.pdf) | [UniformSpacing](hitting/Main.lean) | [有限特征与统一间距](hitting/AUDIT.md) |
 | [前缀预算下的稀疏对角选择](sparse/paper.md) · Sparse diagonal selection under a prefix budget · [PDF](sparse/paper.pdf) | [SparseWitness](sparse/Main.lean) | [前缀、读取与可靠性](sparse/AUDIT.md) |
 | [反复命中与间距约束的精确预读界](preview/paper.md) · Exact lookahead for recurrent selection with spacing constraints · [PDF](preview/paper.pdf)<br>扩展 · [嵌套可读列集与有向冲突下的反复命中](masks/paper.md) · Recurrent selection with nested read masks and directed conflicts · [PDF](masks/paper.pdf) | [Preview](preview/Main.lean)<br>扩展 · [Masked](masks/Main.lean) | [时间顺序与量词](preview/AUDIT.md)<br>扩展 · [可读范围与量词](masks/AUDIT.md) |
@@ -17,12 +18,13 @@
 | [不同赋值会留下多少种函数？](sat/paper.md) · Exact residual counts for disjoint not-all-equal triples | [Residuals](sat/Main.lean) | [切分与计数](sat/AUDIT.md) |
 | [深度四查询树预印本（PDF）](depth-four/paper.pdf) · Four adaptive queries versus eleven fixed variables in width-five CNF | [WidthFive](depth-four/Main.lean) | [命题核对](depth-four/Audit.lean) · [复验指南](depth-four/README.md) |
 
-These eleven research notes and one preprint are AI-assisted and have not been peer reviewed.
+These twelve research notes and one preprint are AI-assisted and have not been peer reviewed.
 The read mask extension accompanies the lookahead note and shares its entry.
 They study countable selection, combinatorial optimization, modular tests, Boolean representations and query models. We make no claim of priority or resolution of P versus NP.
 
 ## Results and scope
 
+- **Negative certificates.** Suppose a fixed rule selects nonadjacent columns on every Boolean table, hitting each unbounded row among the first `r` at least once. For each selected column `t`, assume one can mark at most `k(t)` false cells so that the rule still selects `t` on every table preserving those values and all original true cells. Then `k(t) + k(t+1) ≥ r` for all sufficiently large `t`. A constant bound requires `2k ≥ r`, so no constant suffices when the same rule must work for every `r`.
 - **Uniform spacing.** A family of sets of natural numbers is countably tall if, for every sequence of unbounded sets, some member of the family meets every set in the sequence arbitrarily far out. For a hereditary family of finite character, this is equivalent to the existence of a cutoff `b` and a nondecreasing function `g` with `g(n) ≥ n` such that the family contains every subset of `[b, ∞)` satisfying `g(x) < y` for all its elements `x < y`. Prefix budgets motivate this criterion.
 - **Sparse selection.** A rule meeting each unbounded row arbitrarily late uses at most ⌊log₂ N⌋ columns through each positive N. To differ from every row of a second array, it suffices to have eventual reliability on rows that fit the budget.
 - **Read masks.** With nested finite read sets containing the past and present, a single selector can hit every unbounded row recurrently while eventually avoiding finite forward conflict sets exactly when all sufficiently late decisions can see their entire conflict sets.
@@ -37,7 +39,7 @@ They study countable selection, combinatorial optimization, modular tests, Boole
 - **Residual functions.** For disjoint not-all-equal triples, a cut with r triples read once and s read twice leaves 2ʳ3ˢ distinct live functions. An additional false function occurs exactly when a triple is fully read.
 - **Depth four.** For CNF of width at most five with distinct variables in each clause, if four adaptive queries always suffice to reduce every clause to width at most two by restriction, eleven fixed variables suffice. One formula requires all eleven and has minimum adaptive height four.
 
-## 复验全部成果 · Verify the twelve papers and the read mask extension
+## 复验全部成果 · Verify the thirteen papers and the read mask extension
 
 Use Linux with Python 3.10 or later and Lean 4.19.0 on PATH. Run both commands from the collection root.
 
@@ -50,13 +52,15 @@ The checks rebuild each proof in an empty directory with warnings treated as err
 The named theorems use only Lean's standard axioms from the set `propext`, `Classical.choice` and `Quot.sound`.
 Each audit separately reviews the correspondence between the paper and the formal statements. Use `python3 verify.py --jobs 1` for serial builds. The default is up to four concurrent jobs. The verifier discovers new note directories containing `Main.lean`, `paper.md` and `AUDIT.md`. Include the output of `sha256sum Main.lean paper.md` and one fully qualified `#print axioms` command per audited target in the audit. Run the verifier tests with `python3 -B -m unittest test_verify`.
 
-To compare the eight PDFs byte for byte, install `typst==0.15.2` and `pypandoc-binary==1.17` for Python (Pandoc 3.9). Run `python3 render.py` for the seven PDFs typeset from audited Markdown, including the read mask extension. Run `python3 depth-four/check_release.py` for the preprint.
+To compare the nine PDFs byte for byte, install `typst==0.15.2` and `pypandoc-binary==1.17` for Python (Pandoc 3.9). Run `python3 render.py` for the eight PDFs typeset from audited Markdown, including the read mask extension. Run `python3 depth-four/check_release.py` for the preprint.
 
 ## Citing a note
 
 Please cite the title, the collection *Lean Complexity Notes*, the release tag and the permanent link to the individual note. Each entry in the [BibTeX file](references.bib) identifies one of the recent notes. The repository account identifies the publisher. No individual authorship is inferred.
 
 ## 版本 · Versions
+
+[Collection v1.10.0](https://github.com/yangjuns/lean-complexity-notes/releases/tag/v1.10.0) adds the lower bound on negative certificates for separated selection. The twelve earlier papers and proofs are unchanged.
 
 [Collection v1.9.0](https://github.com/yangjuns/lean-complexity-notes/releases/tag/v1.9.0) adds the uniform spacing criterion for countably tall families. The eleven earlier papers and proofs are unchanged.
 
