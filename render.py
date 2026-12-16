@@ -8,7 +8,7 @@ import typst
 ROOT = Path(__file__).resolve().parent
 VERSIONS = {
     'matching': 'v1.2.0', 'subset': 'v1.2.0', 'diagonal': 'v1.5.0',
-    'preview': 'v1.6.0', 'masks': 'v1.7.0',
+    'preview': 'v1.6.0', 'masks': 'v1.7.0', 'sparse': 'v1.8.0',
 }
 URL = 'https://github.com/yangjuns/lean-complexity-notes/blob/v1.2.0'
 STYLE = r"""
