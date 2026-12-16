@@ -6,6 +6,10 @@ import pypandoc
 import typst
 
 ROOT = Path(__file__).resolve().parent
+VERSIONS = {
+    'matching': 'v1.2.0', 'subset': 'v1.2.0', 'diagonal': 'v1.5.0',
+    'preview': 'v1.6.0', 'masks': 'v1.7.0',
+}
 URL = 'https://github.com/yangjuns/lean-complexity-notes/blob/v1.2.0'
 STYLE = r"""
 #set document(date: none)
@@ -31,11 +35,15 @@ STYLE = r"""
 def render(folder):
     paper = (folder / 'paper.md').read_text(encoding='utf-8')
     title = paper.splitlines()[0].removeprefix('# ')
-    version = {'preview': 'v1.6.0', 'diagonal': 'v1.5.0'}.get(folder.name, 'v1.2.0')
+    version = VERSIONS[folder.name]
     url = URL.replace('v1.2.0', version)
     for name in ('Main.lean', 'AUDIT.md'):
         paper = paper.replace(f']({name})', f']({url}/{folder.name}/{name})')
     body = pypandoc.convert_text(paper, 'typst', format='markdown+tex_math_dollars')
+    if folder.name == 'masks':
+        # Keep the short inequalities and the two-row construction paragraphs intact.
+        body = ('#show math.equation.where(block: false): it => box(it)\n'
+                '#show par: it => block(breakable: false, it)\n' + body)
     if folder.name == "preview":
         body = body.replace(" sect ", " ∩ ")
     if folder.name == 'subset':
@@ -47,8 +55,9 @@ def render(folder):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
+    parser.add_argument('--paper', choices=VERSIONS, help='Render only the selected note')
     args = parser.parse_args()
-    for name in ('matching', 'subset', 'diagonal', 'preview'):
+    for name in (args.paper,) if args.paper else VERSIONS:
         pdf = ROOT / name / 'paper.pdf'
         data = render(pdf.parent)
         if args.write:
