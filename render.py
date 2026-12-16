@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent
 VERSIONS = {
     'matching': 'v1.2.0', 'subset': 'v1.2.0', 'diagonal': 'v1.5.0',
     'preview': 'v1.6.0', 'masks': 'v1.7.0', 'sparse': 'v1.8.0',
-    'hitting': 'v1.9.0', 'negative': 'v1.10.1',
+    'hitting': 'v1.9.0', 'negative': 'v1.10.1', 'omission': 'v1.11.0',
 }
 URL = 'https://github.com/yangjuns/lean-complexity-notes/blob/v1.2.0'
 STYLE = r"""
@@ -45,8 +45,15 @@ def render(folder):
         # Keep the short inequalities and the two-row construction paragraphs intact.
         body = ('#show math.equation.where(block: false): it => box(it)\n'
                 '#show par: it => block(breakable: false, it)\n' + body)
-    if folder.name in ("preview", "hitting", "negative"):
+    if folder.name in ("preview", "hitting", "negative", "omission"):
         body = body.replace(" sect ", " ∩ ")
+    if folder.name == 'omission':
+        body = body.replace(" diameter ", " ∅ ").replace(r"L \\ C", "L ∖ C")
+        body = body.replace(r"\| p \|", "abs(p)")
+        # Keep the union tests together and give the reporting criterion its full proof.
+        body = '#show math.equation.where(block: false): it => box(it)\n' + body
+        for start in ('#emph[Proof.] Apply Lemma 1', 'A sufficient promise'):
+            body = body.replace(start, '#pagebreak()\n' + start, 1)
     if folder.name == 'negative':
         # Preserve set notation and keep the conflict formula with its introduction.
         body = body.replace(" diameter ", " ∅ ").replace(r"E \\ T", "E ∖ T")
