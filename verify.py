@@ -66,5 +66,10 @@ if __name__ == "__main__":
     try:
         for note in CLAIMS:
             verify(note, lean)
+        preprint = ROOT / "depth-four"
+        report = subprocess.check_output(["./verify.sh"], cwd=preprint)
+        if report != (preprint / "verification.txt").read_bytes():
+            raise SystemExit("Depth-four verification log differs from the release")
+        print(report.decode(), end="")
     except subprocess.CalledProcessError as error:
         raise SystemExit(error.output) from error
