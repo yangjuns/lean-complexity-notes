@@ -210,4 +210,78 @@ theorem impossible {S : Rule} (h : ∀ r, Hits S r) (sep : Separated S) (k : Nat
   intro cert
   exact Nat.not_succ_le_self _ (finiteRows (h (2*k+1)) sep cert)
 
+theorem zeroPersists {S : Rule} {k : Nat → Nat} (cert : Certificates S k)
+    {A B : Table} {t : Nat} (zero : k t = 0)
+    (keep : ∀ c, A c → B c) (selected : S A t) : S B t := by
+  obtain ⟨z, short, _, force⟩ := cert A t selected
+  cases z with
+  | nil => exact force B keep (by simp)
+  | cons c cs => simp [zero] at short
+
+theorem eventuallyPositive {S : Rule} {k : Nat → Nat}
+    (h : Hits S 2 ∧ Separated S ∧ Certificates S k) :
+    ∃ N, ∀ t, N ≤ t → 0 < k t := by
+  obtain ⟨hit, sep, cert⟩ := h
+  let A : Table := fun c => c.1 = 0 ∧ k c.2 = 0
+  have tail : ∃ N, ∀ t, N ≤ t → k t = 0 → S A t := by
+    let C : Table := fun c => A c ∧ ¬ S A c.2
+    apply Classical.byContradiction
+    intro no
+    have row : ∀ b, ∃ t, b ≤ t ∧ C (0,t) := by
+      intro b
+      apply Classical.byContradiction
+      intro empty
+      apply no
+      refine ⟨b, ?_⟩
+      intro t ht zero
+      apply Classical.byContradiction
+      intro missed
+      exact empty ⟨t, ht, ⟨rfl, zero⟩, missed⟩
+    obtain ⟨t, hc, selected⟩ := hit C 0 (by omega) row
+    exact hc.2 (zeroPersists cert hc.1.2 (fun _ hx => hx.1) selected)
+  obtain ⟨N, allLate⟩ := tail
+  apply Classical.byContradiction
+  intro no
+  have zeros : ∀ b, ∃ t, b ≤ t ∧ k t = 0 := by
+    intro b
+    apply Classical.byContradiction
+    intro empty
+    apply no
+    exact ⟨b, fun t ht => Nat.pos_of_ne_zero (fun hz => empty ⟨t, ht, hz⟩)⟩
+  let T : Nat → Prop := fun t => k t = 0 ∧ S A t
+  let B : Table := fun c => A c ∨ (c.1 = 1 ∧ ∃ t, T t ∧ c.2 = t+1)
+  have row : ∀ b, ∃ u, b ≤ u ∧ B (1,u) := by
+    intro b
+    obtain ⟨t, ht, zero⟩ := zeros (max b N)
+    exact ⟨t+1, by omega, Or.inr ⟨rfl, t, ⟨zero, allLate t (by omega) zero⟩, rfl⟩⟩
+  obtain ⟨u, hu, selected⟩ := hit B 1 (by omega) row
+  rcases hu with old | ⟨_, t, ⟨zero, chosen⟩, eq⟩
+  · exact Nat.one_ne_zero old.1
+  · change u = t+1 at eq
+    rw [eq] at selected
+    exact sep B t (zeroPersists cert zero (fun _ hx => Or.inl hx) chosen) selected
+
+def alternatingBudget (t : Nat) : Nat :=
+  if t % 2 = 0 then 0 else t / 2 + 1
+
+theorem alternatingValues (m : Nat) :
+    alternatingBudget (2*m) = 0 ∧ alternatingBudget (2*m+1) = m+1 := by
+  unfold alternatingBudget
+  constructor <;> split <;> omega
+
+theorem adjacentNotSufficient :
+    (∀ r, ∃ N, ∀ t, N ≤ t → r ≤ alternatingBudget t + alternatingBudget (t+1)) ∧
+    ¬ ∃ S : Rule, Hits S 2 ∧ Separated S ∧ Certificates S alternatingBudget := by
+  constructor
+  · intro r
+    refine ⟨2*r, ?_⟩
+    intro t ht
+    unfold alternatingBudget
+    split <;> split <;> omega
+  · rintro ⟨S, h⟩
+    obtain ⟨N, hn⟩ := eventuallyPositive h
+    have bad := hn (2*N) (by omega)
+    rw [(alternatingValues N).1] at bad
+    exact Nat.lt_irrefl _ bad
+
 end NegativeCells

@@ -4,7 +4,7 @@
 $$
 k(t) + k(t+1) \ge r
 $$
-for every sufficiently large $t$. Thus a uniform budget of $k$ zeros can serve at most $2k$ rows. The lower bound holds with unrestricted access to the array.
+for every sufficiently large $t$. Thus a uniform budget of $k$ zeros can serve at most $2k$ rows. The lower bound holds with unrestricted access to the array. For a single rule serving all rows, the adjacent sums must tend to infinity. A two-row construction shows why this condition alone is insufficient. If infinitely many columns have zero budget, extending the input can force the rule to miss an entire infinite row.
 
 ## 1. What must a certificate preserve?
 
@@ -47,8 +47,30 @@ $$
 $$
 Division by $r$ finishes the proof.
 
-**Consequences.** With constant budget $k$ we have $r\le 2k$. For one rule required to hit every infinite row of every table, the adjacent sums must tend to infinity. This does not assert that both individual budgets tend to infinity.
+**Consequences.** With constant budget $k$ we have $r\le 2k$. If the same rule must hit every infinite row of every table, the theorem applies for each $r$, with a threshold that may depend on $r$. Thus $k(t)+k(t+1)$ must tend to infinity, ruling out every constant budget.
 
-The [uniform spacing criterion](https://github.com/yangjuns/lean-complexity-notes/blob/v1.9.0/hitting/paper.md) concerns the existence of admissible sets. Here the constraint is how a selection persists as the input changes. We do not establish sufficiency of the budget bound, a running-time lower bound, or a separation of complexity classes.
+## 4. Why growing adjacent sums do not suffice
+
+**Proposition.** Under the assumptions of Section 1 with $r\ge 2$, only finitely many columns can have zero budget.
+
+**Proof.** Let $E=\{t:k(t)=0\}$ and suppose $E$ is infinite. At a selected column in $E$ the budget permits only the empty list of zeros. Thus if $A\subseteq B$ and $t\in E\cap S(A)$, then $t\in S(B)$.
+
+Take $A=\{(0,t):t\in E\}$ and put $T=E\cap S(A)$. If $E\setminus T$ were infinite, the subtable
+$$
+ C=\{(0,t):t\in E\setminus T\}
+$$
+would have to be hit in row zero. Such a hit would persist from $C$ to $A$, putting its column in $T$, a contradiction. Hence $T$ contains all but finitely many elements of $E$ and is infinite.
+
+Now extend $A$ to
+$$
+ B=A\cup\{(1,t+1):t\in T\}.
+$$
+Every column of $T$ remains selected. Separation forbids selecting any of their successors, which are exactly the columns containing ones in row one of $B$. This infinite row goes unhit.
+
+**Example.** Set $k(2m)=0$ and $k(2m+1)=m+1$ for $m\ge 0$. The adjacent sum is $m+1$ whether its first column is $2m$ or $2m+1$. These sums tend to infinity. Since every even column has zero budget, the proposition excludes this budget even for two rows.
+
+The example also shows that divergence of the adjacent sums alone does not imply $k(t)\to\infty$. Since this budget admits no rule, the example leaves open whether the existence of a rule serving all rows forces $k(t)\to\infty$.
+
+The [uniform spacing criterion](https://github.com/yangjuns/lean-complexity-notes/blob/v1.9.0/hitting/paper.md) concerns the existence of admissible sets. Here the constraint is how a selection persists as the input changes. We draw no conclusions about running time or the separation of complexity classes.
 
 [Lean source](Main.lean) · [Statement and dependency audit](AUDIT.md) · AI-assisted research note, not peer reviewed.

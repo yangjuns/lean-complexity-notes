@@ -24,7 +24,7 @@ They study countable selection, combinatorial optimization, modular tests, Boole
 
 ## Results and scope
 
-- **Negative certificates.** Suppose a fixed rule selects nonadjacent columns on every Boolean table, hitting each unbounded row among the first `r` at least once. For each selected column `t`, assume one can mark at most `k(t)` false cells so that the rule still selects `t` on every table preserving those values and all original true cells. Then `k(t) + k(t+1) ≥ r` for all sufficiently large `t`. A constant bound requires `2k ≥ r`, so no constant suffices when the same rule must work for every `r`.
+- **Negative certificates.** Suppose a fixed rule selects nonadjacent columns on every Boolean table, hitting each unbounded row among the first `r` at least once. For each selected column `t`, assume one can mark at most `k(t)` false cells so that the rule still selects `t` on every table preserving those values and all original true cells. Then `k(t) + k(t+1) ≥ r` for all sufficiently large `t`. A constant bound requires `2k ≥ r`. For one rule serving all rows, the adjacent sums must tend to infinity. Divergence alone does not guarantee a rule even for two rows, as shown by the budget `k(2m) = 0`, `k(2m+1) = m+1`.
 - **Uniform spacing.** A family of sets of natural numbers is countably tall if, for every sequence of unbounded sets, some member of the family meets every set in the sequence arbitrarily far out. For a hereditary family of finite character, this is equivalent to the existence of a cutoff `b` and a nondecreasing function `g` with `g(n) ≥ n` such that the family contains every subset of `[b, ∞)` satisfying `g(x) < y` for all its elements `x < y`. Prefix budgets motivate this criterion.
 - **Sparse selection.** A rule meeting each unbounded row arbitrarily late uses at most ⌊log₂ N⌋ columns through each positive N. To differ from every row of a second array, it suffices to have eventual reliability on rows that fit the budget.
 - **Read masks.** With nested finite read sets containing the past and present, a single selector can hit every unbounded row recurrently while eventually avoiding finite forward conflict sets exactly when all sufficiently late decisions can see their entire conflict sets.
@@ -59,6 +59,8 @@ To compare the nine PDFs byte for byte, install `typst==0.15.2` and `pypandoc-bi
 Please cite the title, the collection *Lean Complexity Notes*, the release tag and the permanent link to the individual note. Each entry in the [BibTeX file](references.bib) identifies one of the recent notes. The repository account identifies the publisher. No individual authorship is inferred.
 
 ## 版本 · Versions
+
+[Collection v1.10.1](https://github.com/yangjuns/lean-complexity-notes/releases/tag/v1.10.1) revises the negative certificates note with a two-row counterexample to the converse of the adjacent-sum bound. The other twelve papers and proofs are unchanged.
 
 [Collection v1.10.0](https://github.com/yangjuns/lean-complexity-notes/releases/tag/v1.10.0) adds the lower bound on negative certificates for separated selection. The twelve earlier papers and proofs are unchanged.
 

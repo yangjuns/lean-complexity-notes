@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent
 VERSIONS = {
     'matching': 'v1.2.0', 'subset': 'v1.2.0', 'diagonal': 'v1.5.0',
     'preview': 'v1.6.0', 'masks': 'v1.7.0', 'sparse': 'v1.8.0',
-    'hitting': 'v1.9.0', 'negative': 'v1.10.0',
+    'hitting': 'v1.9.0', 'negative': 'v1.10.1',
 }
 URL = 'https://github.com/yangjuns/lean-complexity-notes/blob/v1.2.0'
 STYLE = r"""
@@ -48,7 +48,10 @@ def render(folder):
     if folder.name in ("preview", "hitting", "negative"):
         body = body.replace(" sect ", " ∩ ")
     if folder.name == 'negative':
-        body = body.replace("== 3. Counting conflicts", "#pagebreak()\n== 3. Counting conflicts")
+        # Preserve set notation and keep the conflict formula with its introduction.
+        body = body.replace(" diameter ", " ∅ ").replace(r"E \\ T", "E ∖ T")
+        body = body.replace("for every $t gt.eq N$", "#box[for every $t gt.eq N$]")
+        body = body.replace("For each pair", "#pagebreak()\nFor each pair", 1)
     if folder.name == 'subset':
         body = body.replace("#strong[Proof.] Before", "#pagebreak()\n#strong[Proof.] Before")
     source = STYLE.replace("v1.2.0", version) + f'#set document(title: "{title}")\n' + body
