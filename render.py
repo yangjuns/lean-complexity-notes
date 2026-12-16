@@ -1,4 +1,4 @@
-"""Render the two v1.2.0 notes from their audited Markdown, or check their PDFs."""
+"""Render the research notes from their audited Markdown, or check their PDFs."""
 import argparse
 from pathlib import Path
 
@@ -31,12 +31,14 @@ STYLE = r"""
 def render(folder):
     paper = (folder / 'paper.md').read_text(encoding='utf-8')
     title = paper.splitlines()[0].removeprefix('# ')
+    version = 'v1.5.0' if folder.name == 'diagonal' else 'v1.2.0'
+    url = URL.replace('v1.2.0', version)
     for name in ('Main.lean', 'AUDIT.md'):
-        paper = paper.replace(f']({name})', f']({URL}/{folder.name}/{name})')
+        paper = paper.replace(f']({name})', f']({url}/{folder.name}/{name})')
     body = pypandoc.convert_text(paper, 'typst', format='markdown+tex_math_dollars')
     if folder.name == 'subset':
         body = body.replace("#strong[Proof.] Before", "#pagebreak()\n#strong[Proof.] Before")
-    source = STYLE + f'#set document(title: "{title}")\n' + body
+    source = STYLE.replace("v1.2.0", version) + f'#set document(title: "{title}")\n' + body
     return typst.compile(source.encode(), ignore_system_fonts=True)
 
 
@@ -44,7 +46,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    for name in ('matching', 'subset'):
+    for name in ('matching', 'subset', 'diagonal'):
         pdf = ROOT / name / 'paper.pdf'
         data = render(pdf.parent)
         if args.write:
