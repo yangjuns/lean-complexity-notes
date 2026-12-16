@@ -46,6 +46,8 @@ Please cite the title, the collection *Lean Complexity Notes*, the release tag a
 
 ## 版本 · Versions
 
+[Collection v1.3.1](https://github.com/yangjuns/lean-complexity-notes/releases/tag/v1.3.1) extends the same note to tail counts with multiple possible witness formulas. The other six contributions are unchanged.
+
 [Collection v1.3.0](https://github.com/yangjuns/lean-complexity-notes/releases/tag/v1.3.0) adds the ordered CNF counting note with a Lean proof and audit.
 
 [Collection v1.2.0](https://github.com/yangjuns/lean-complexity-notes/releases/tag/v1.2.0) adds two research notes on matching and number partitioning. The four earlier manuscripts and proofs are unchanged.

@@ -49,8 +49,26 @@ $$
 
 follows by induction on $n$ using the recurrence. For $k<t$, the scale assumption implies $12w(k+1)+k\le n$. Substitution and cancellation of $k+1$ give $12w B_k\le B_{k+1}$. Iterating from $t-s$ to $t$ yields $(12w)^s B_{t-s}\le B_t$. Multiply the first bound by $3^s$ to conclude. Finally $32(12w+1)\le512w$ for $w\ge1$, which proves the stated specialization.
 
+## A tail bound with multiple possible witnesses
+
+The formula may now be a witness. Fix a list of $K$ ordered formulas, all on the same $n$ coordinates with the same width bound $w$. Consider a list of $N$ distinct assignment and mask pairs with mask weight $t$. For each pair require at least one formula in the fixed list that is satisfied by the assignment and whose scan reveals at least $d$ coordinates. Different pairs may use different formulas.
+
+If $n\ge (12w+1)t$, then
+
+$$
+2\cdot 3^d N\le 3K\cdot 2^n\binom nt.
+$$
+
+In particular, for $K\le 2^r$, $d=r+3$, $t=32(r+1)$, $w\ge 1$ and $n\ge 512w(r+1)$,
+
+$$
+18N\le 2^n\binom nt.
+$$
+
+**Proof.** For one formula write $B=2^n\binom nt$. The bound for the exact layer $d$ gives at most $B/3^d$ pairs. The remaining pairs have at least $d+1$ reveals. Starting with the empty tail above $t$ and descending, the bound $3B/(2\cdot 3^{d+1})$ for the remainder gives $3B/(2\cdot 3^d)$ for the whole tail. For several formulas assign each pair to its first qualifying witness. Each resulting list is duplicate-free and satisfies the single-formula estimate. Adding the estimates gives the first inequality, including when $K=0$. The special choice of parameters satisfies the scale condition. Using $K\le 2^r\le 3^r$ and cancelling $3^r$ gives the second inequality.
+
 ## Formal scope
 
 The Lean namespace is `ProjectionDecode`. In `Main.lean`, `visible`, `unmark` and `encode_injective` establish recovery with explicit steps. The packed version uses `nonempty_steps`, `read_all`, `compress_injective` and `compress_length`. In the same file, `image_nodup` and `compress_count` give the first inequality, `geometric` and `compress_geometric` give the second, and `short_count` gives the specialization.
 
-The count concerns one fixed list and one exact value of $s$. It does not bound a probability conditional on satisfaction, aggregate over changing clause lists, or establish a lower bound for general algorithms.
+The tail estimates are formalized by `compress_tail`, `short_tail`, `compress_tail_cover` and `short_tail_union`. Their common list of candidate formulas is fixed before choosing a pair. A witness may depend on that pair. The reference count still includes all assignments. These estimates do not establish a lower bound for general algorithms.
